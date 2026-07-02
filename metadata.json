@@ -1,6 +1,0 @@
-{
-  "name": "Banana AI Studio",
-  "description": "A high-performance, AI-driven creative design studio application interface.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
