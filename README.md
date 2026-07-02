@@ -1,11 +1,21 @@
-<div align="center">
+# BanAI
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+BanAI is a high-performance, AI-driven creative design studio application interface. It allows users to manage layers, arrange elements on a canvas, generate AI-based imagery, and perform smart snapping and panning for meticulous design control.
 
-  <h1>Built with AI Studio</h2>
+## Features
+- **Canvas Management**: Pan, zoom, and smart guide snapping.
+- **Layer Control**: Lock, hide, reorder, and delete layers.
+- **AI Generation**: Generate images dynamically with your preferred AI provider.
+- **Template Support**: Fast access to design templates.
+- **Open Source**: MIT Licensed and ready to be hacked.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Getting Started
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+1. Clone the repository
+2. Run `npm install` to install dependencies
+3. Set up your API key for the AI provider
+4. Start the development server with `npm run dev`
 
-</div>
+## License
+
+This project is open-source and available under the MIT License.

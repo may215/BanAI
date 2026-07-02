@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Bento Box",
+    "prompt": "A modern bento box UI layout with rounded corners, containing one large main panel and three smaller sub-panels, soft minimalist styling, 3D claymorphism effect, pastel colors.",
+    "icon": "bento"
+  },
+  {
+    "name": "Website Hero",
+    "prompt": "Clean modern website hero section layout, large bold typography placeholder on the left, abstract 3D geometric shapes on the right, high contrast, sleek corporate style.",
+    "icon": "hero"
+  },
+  {
+    "name": "Split Screen",
+    "prompt": "A perfect 50/50 split screen layout, left side is dark and textured, right side is bright and clean, strong diagonal dividing line, highly aesthetic.",
+    "icon": "split"
+  },
+  {
+    "name": "Moodboard",
+    "prompt": "An aesthetic moodboard layout with 6 scattered polaroid frames on a textured corkboard background, subtle shadows, realistic lighting.",
+    "icon": "grid"
+  },
+  {
+    "name": "Magazine Cover",
+    "prompt": "Fashion magazine cover layout, large central negative space for a portrait, bold modern typography placeholders at the top, barcode at the bottom corner, editorial style.",
+    "icon": "magazine"
+  },
+  {
+    "name": "Mobile UI Wireframe",
+    "prompt": "Clean mobile app UI wireframe layout, rounded screen borders, top navigation bar placeholder, 3 list item placeholders, bottom tab bar, minimal monochrome.",
+    "icon": "mobile"
+  },
+  {
+    "name": "4-Panel Comic",
+    "prompt": "A classic 4-panel comic strip layout, clean white borders, empty square frames ready for content, hand-drawn sketch style borders.",
+    "icon": "comic"
+  },
+  {
+    "name": "Tri-fold Brochure",
+    "prompt": "Tri-fold brochure layout spread open, 3 equal vertical columns, clean corporate design, placeholder abstract swoosh graphics.",
+    "icon": "brochure"
+  },
+  {
+    "name": "Polaroid Stack",
+    "prompt": "A messy stack of blank polaroid photos on a wooden table, top photo is perfectly centered, photorealistic lighting.",
+    "icon": "polaroid"
+  },
+  {
+    "name": "Instagram Carousel",
+    "prompt": "Seamless Instagram carousel layout, 3 square frames side-by-side with a continuous abstract wavy background connecting them.",
+    "icon": "carousel"
+  }
+]
