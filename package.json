@@ -6,6 +6,7 @@
   "description": "AI-Driven Creative Design Studio — transform images with 100+ style templates using Gemini AI",
   "author": "BanAI Studio",
   "license": "MIT",
+  "main": "dist-electron/main.js",
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
@@ -20,7 +21,7 @@
     "test:e2e:ui": "playwright test --ui",
     "test:all": "npm run test && npm run test:e2e",
     "electron:dev": "tsx electron/main.ts",
-    "electron:build": "npm run build && tsc -p electron/tsconfig.json && electron-builder",
+    "electron:build": "npm run build && npx tsc -p electron/tsconfig.json && npx electron-builder --config.npmRebuild=false",
     "electron:start": "npm run build && electron dist-electron/main.js",
     "screenshots": "npx tsx scripts/screenshots.ts",
     "batch:generate": "npx tsx scripts/batch-run.ts",
@@ -67,21 +68,37 @@
     "files": [
       "dist/**/*",
       "dist-electron/**/*",
-      "package.json"
+      "package.json",
+      "node_modules/**/*"
+    ],
+    "extraResources": [
+      { "from": "server.ts", "to": "server.ts" }
     ],
     "mac": {
-      "target": ["dmg", "zip"],
+      "target": [
+        { "target": "dmg", "arch": ["x64", "arm64"] },
+        { "target": "zip", "arch": ["x64", "arm64"] }
+      ],
       "icon": "public/icon.png",
-      "category": "public.app-category.graphics-design"
+      "category": "public.app-category.graphics-design",
+      "artifactName": "BanAI-Studio-${os}-${arch}.${ext}"
     },
     "win": {
-      "target": ["nsis", "zip"],
-      "icon": "public/icon.png"
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "zip", "arch": ["x64"] }
+      ],
+      "icon": "public/icon.png",
+      "artifactName": "BanAI-Studio-${os}-${arch}.${ext}"
     },
     "linux": {
-      "target": ["AppImage", "deb"],
+      "target": [
+        { "target": "AppImage", "arch": ["x64"] },
+        { "target": "deb", "arch": ["x64"] }
+      ],
       "icon": "public/icon.png",
-      "category": "Graphics"
+      "category": "Graphics",
+      "artifactName": "BanAI-Studio-${os}-${arch}.${ext}"
     }
   }
 }
