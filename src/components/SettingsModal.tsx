@@ -1,5 +1,5 @@
 import { X, Check } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useUIContext } from '../UIContext';
 import { useAIContext, Provider } from '../AIContext';
 
@@ -14,6 +14,18 @@ export function SettingsModal() {
       setLocalSettings(apiSettings);
     }
   }, [isSettingsOpen, apiSettings]);
+
+  // Close on Escape
+  const handleKeyDown = useCallback((e: KeyboardEvent) => {
+    if (e.key === 'Escape') setIsSettingsOpen(false);
+  }, [setIsSettingsOpen]);
+
+  useEffect(() => {
+    if (isSettingsOpen) {
+      window.addEventListener('keydown', handleKeyDown);
+      return () => window.removeEventListener('keydown', handleKeyDown);
+    }
+  }, [isSettingsOpen, handleKeyDown]);
 
   if (!isSettingsOpen) return null;
 

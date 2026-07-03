@@ -39,11 +39,11 @@
 
 | Empty Canvas & AI Panel | 100+ Style Templates | Layout Presets |
 |:---:|:---:|:---:|
-| ![Empty Canvas](assets/screenshots/01-canvas-empty-desktop.png) | ![Style Templates](assets/screenshots/03-templates-desktop.png) | ![Layouts](assets/screenshots/04-layouts-desktop.png) |
+| ![Empty Canvas](assets/screenshots/01-canvas-empty.png) | ![Style Templates](assets/screenshots/02-templates.png) | ![Layouts](assets/screenshots/03-layouts.png) |
 
-| Layer Manager | Canvas with Elements | AI Settings |
+| Layer Manager | AI Settings | AI Image Studio |
 |:---:|:---:|:---:|
-| ![Layers](assets/screenshots/05-layers-desktop.png) | ![Canvas with Elements](assets/screenshots/02-canvas-with-elements-desktop.png) | ![Settings](assets/screenshots/06-settings-desktop.png) |
+| ![Layers](assets/screenshots/04-layers.png) | ![Settings](assets/screenshots/05-settings.png) | ![AI Image Studio](assets/screenshots/06-ai-studio.png) |
 
 <br />
 
