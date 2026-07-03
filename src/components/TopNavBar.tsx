@@ -1,27 +1,79 @@
 import { Pen, HelpCircle, UserCircle } from 'lucide-react';
-import { useAppContext } from '../context';
+import { useUIContext } from '../UIContext';
+import { useAIContext } from '../AIContext';
+import { useElementsContext } from '../ElementsContext';
 
 export function TopNavBar() {
-  const { setIsSettingsOpen, setGeneratedImage, setCanvasPrompt, generatedImage } = useAppContext();
+  const { setIsSettingsOpen } = useUIContext();
+  const { setGeneratedImage, setCanvasPrompt } = useAIContext();
+  const { elements, setElements } = useElementsContext();
 
   const handleExport = () => {
-    if (!generatedImage) {
-      alert("No image generated to export.");
-      return;
+    const canvas = document.getElementById('banai-canvas');
+    if (!canvas) {
+      // Fallback: export generated image directly
+      const generatedImage = document.querySelector<HTMLImageElement>('img[alt="Generated Canvas"]');
+      if (generatedImage) {
+        const a = document.createElement('a');
+        a.href = generatedImage.src;
+        a.download = 'banai-design.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        return;
+      }
+      // If canvas area doesn't have generated image, try using dom-to-image approach
+      const canvasContainer = document.querySelector('main');
+      if (!canvasContainer) {
+        alert("No content to export.");
+        return;
+      }
     }
-    const a = document.createElement('a');
-    a.href = generatedImage;
-    a.download = 'banai-design.png';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    
+    // Use html-to-image if available via dynamic import
+    import('html-to-image').then(htmlToImage => {
+      if (canvas) {
+        htmlToImage.toPng(canvas as HTMLElement, { quality: 1.0, pixelRatio: 2 })
+          .then((dataUrl: string) => {
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = 'banai-design.png';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+          })
+          .catch(() => {
+            // Fallback
+            const img = document.querySelector<HTMLImageElement>('img[alt="Generated Canvas"]');
+            if (img) {
+              const a = document.createElement('a');
+              a.href = img.src;
+              a.download = 'banai-design.png';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+            }
+          });
+      }
+    }).catch(() => {
+      // Fallback if html-to-image fails to load
+      const generatedImage = document.querySelector<HTMLImageElement>('img[alt="Generated Canvas"]');
+      if (generatedImage) {
+        const a = document.createElement('a');
+        a.href = generatedImage.src;
+        a.download = 'banai-design.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+    });
   };
 
   const handleNewDesign = () => {
-    if (window.confirm("Are you sure you want to clear the canvas?")) {
-      setGeneratedImage(null);
-      setCanvasPrompt('');
-    }
+    if (elements.length > 0 && !window.confirm("Are you sure you want to clear the canvas?")) return;
+    setGeneratedImage(null);
+    setCanvasPrompt('');
+    setElements([]);
   };
 
   return (

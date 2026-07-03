@@ -7,7 +7,7 @@ async function startServer() {
   const app = express();
   const PORT = 3000;
 
-  app.use(express.json({ limit: '10mb' }));
+  app.use(express.json({ limit: '15mb' }));
 
   // Initialize Default Gemini AI
   const defaultAi = new GoogleGenAI({ 
@@ -19,17 +19,37 @@ async function startServer() {
     }
   });
 
+  // Map aspect ratio string to image config
+  function mapAspectRatio(ratio: string): string {
+    switch (ratio) {
+      case '4:3': return '4:3';
+      case '16:9': return '16:9';
+      case '9:16': return '9:16';
+      case '3:4': return '3:4';
+      default: return '1:1';
+    }
+  }
+
   // API Route for Image Generation
   app.post('/api/generate-image', async (req, res) => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 120000); // 2 min timeout
+
     try {
-      const { prompt, referenceImage, provider = 'google', apiKey, endpointUrl } = req.body;
+      const { prompt, referenceImage, provider = 'google', apiKey, endpointUrl, aspectRatio, negativePrompt } = req.body;
       if (!prompt) {
+        clearTimeout(timeout);
         return res.status(400).json({ error: 'Prompt is required' });
       }
+
+      const fullPrompt = negativePrompt
+        ? `${prompt}\n\nAvoid: ${negativePrompt}`
+        : prompt;
 
       if (provider === 'openai' || provider === 'local') {
         const baseUrl = provider === 'openai' ? 'https://api.openai.com/v1/images/generations' : endpointUrl;
         if (!baseUrl) {
+          clearTimeout(timeout);
           return res.status(400).json({ error: 'Endpoint URL is required for local models' });
         }
         
@@ -44,12 +64,15 @@ async function startServer() {
           method: 'POST',
           headers,
           body: JSON.stringify({
-            prompt: prompt,
+            prompt: fullPrompt,
             n: 1,
             size: "1024x1024",
             response_format: "b64_json"
-          })
+          }),
+          signal: controller.signal,
         });
+
+        clearTimeout(timeout);
 
         if (!response.ok) {
           const errText = await response.text();
@@ -59,9 +82,9 @@ async function startServer() {
         const data = await response.json();
         const b64 = data.data?.[0]?.b64_json;
         if (b64) {
-          return res.json({ imageUrl: `data:image/png;base64,${b64}` });
+          return res.json({ imageUrl: `data:image/png;base64,${b64}`, provider });
         } else if (data.data?.[0]?.url) {
-           return res.json({ imageUrl: data.data[0].url });
+           return res.json({ imageUrl: data.data[0].url, provider });
         }
         throw new Error('Failed to parse image from response');
       } else {
@@ -74,7 +97,7 @@ async function startServer() {
            });
         }
 
-        let parts: any[] = [{ text: prompt }];
+        let parts: any[] = [{ text: fullPrompt }];
         if (referenceImage) {
           const match = referenceImage.match(/^data:(image\/[a-zA-Z+]+);base64,(.*)$/);
           if (match) {
@@ -87,17 +110,19 @@ async function startServer() {
           }
         }
 
+        const genAspectRatio = mapAspectRatio(aspectRatio || '1:1');
+
         const response = await ai.models.generateContent({
           model: 'gemini-3.1-flash-lite-image',
-          contents: {
-            parts: parts,
-          },
+          contents: { parts: parts },
           config: {
             imageConfig: {
-              aspectRatio: '1:1',
+              aspectRatio: genAspectRatio,
             },
           },
         });
+
+        clearTimeout(timeout);
 
         let imageUrl = null;
         for (const part of response.candidates?.[0]?.content?.parts || []) {
@@ -109,15 +134,25 @@ async function startServer() {
         }
 
         if (imageUrl) {
-          res.json({ imageUrl });
+          res.json({ imageUrl, provider: 'google', aspectRatio: genAspectRatio });
         } else {
           res.status(500).json({ error: 'Failed to generate image from response' });
         }
       }
     } catch (error: any) {
+      clearTimeout(timeout);
       console.error('Image generation error:', error);
-      res.status(500).json({ error: error.message || 'Error generating image' });
+      if (error.name === 'AbortError') {
+        res.status(504).json({ error: 'Request timed out. The AI provider took too long to respond.' });
+      } else {
+        res.status(500).json({ error: error.message || 'Error generating image' });
+      }
     }
+  });
+
+  // Health check
+  app.get('/api/health', (req, res) => {
+    res.json({ status: 'ok', timestamp: Date.now() });
   });
 
   // Vite middleware for development

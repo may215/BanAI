@@ -1,9 +1,11 @@
 import { X, Check } from 'lucide-react';
-import { useAppContext, Provider } from '../context';
 import { useState, useEffect } from 'react';
+import { useUIContext } from '../UIContext';
+import { useAIContext, Provider } from '../AIContext';
 
 export function SettingsModal() {
-  const { isSettingsOpen, setIsSettingsOpen, apiSettings, setApiSettings } = useAppContext();
+  const { isSettingsOpen, setIsSettingsOpen } = useUIContext();
+  const { apiSettings, setApiSettings } = useAIContext();
   
   const [localSettings, setLocalSettings] = useState(apiSettings);
   

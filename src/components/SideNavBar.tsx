@@ -1,9 +1,13 @@
 import { LayoutDashboard, UploadCloud, Sparkles, Shapes, Type, Settings, Award, LayoutTemplate } from 'lucide-react';
-import { useAppContext } from '../context';
+import { useUIContext } from '../UIContext';
+import { useAIContext } from '../AIContext';
+import { useElementsContext } from '../ElementsContext';
 import React, { useRef } from 'react';
 
 export function SideNavBar() {
-  const { setIsSettingsOpen, activeTab, setActiveTab, setGeneratedImage, elements, setElements } = useAppContext();
+  const { setIsSettingsOpen, setActiveTab, activeTab } = useUIContext();
+  const { setGeneratedImage } = useAIContext();
+  const { setElements } = useElementsContext();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -12,7 +16,12 @@ export function SideNavBar() {
       const reader = new FileReader();
       reader.onloadend = () => {
         setGeneratedImage(reader.result as string);
-        setElements([{ id: Date.now().toString(), type: 'image', src: reader.result as string, x: 0, y: 0, width: 400, height: 400, locked: false, visible: true, name: 'Uploaded Image', zIndex: 0 }, ...elements]);
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        setElements(prev => [{ 
+          id, type: 'image', src: reader.result as string, x: 0, y: 0, 
+          width: 400, height: 400, locked: false, visible: true, 
+          name: 'Uploaded Image', zIndex: 0 
+        }, ...prev]);
         setActiveTab('elements');
       };
       reader.readAsDataURL(file);

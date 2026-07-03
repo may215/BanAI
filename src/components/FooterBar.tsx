@@ -1,9 +1,13 @@
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import React, { useState, useEffect } from 'react';
-import { useAppContext } from '../context';
+import { useElementsContext } from '../ElementsContext';
+import { useAIContext } from '../AIContext';
+import { useUIContext } from '../UIContext';
 
 export function FooterBar() {
-  const { elements, canvasPrompt, bgColor, zoom, generatedImage } = useAppContext();
+  const { elements } = useElementsContext();
+  const { canvasPrompt } = useAIContext();
+  const { bgColor, zoom } = useUIContext();
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving'>('saved');
 
   useEffect(() => {
@@ -12,7 +16,7 @@ export function FooterBar() {
       setSaveStatus('saved');
     }, 1000);
     return () => clearTimeout(timer);
-  }, [elements, canvasPrompt, bgColor, zoom, generatedImage]);
+  }, [elements, canvasPrompt, bgColor, zoom]);
 
   return (
     <footer className="fixed bottom-0 left-24 right-72 h-12 flex justify-between items-center px-md z-30 bg-surface-container-lowest/60 backdrop-blur-md border-t border-white/10">
