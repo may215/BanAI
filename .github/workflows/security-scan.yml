@@ -1,0 +1,78 @@
+name: Security Scan
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  secrets-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: TruffleHog Secrets Scan
+        uses: trufflesecurity/trufflehog@v3
+        with:
+          extra_args: --only-verified --max_depth=50
+
+      - name: Gitleaks Secrets Scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check for common secrets patterns
+        run: |
+          FAIL=0
+          echo "🔍 Scanning for exposed secrets patterns..."
+
+          # API keys and tokens patterns
+          grep -rnP '(?<![A-Za-z])[A-Za-z0-9_-]{20,}(?![A-Za-z])' --include='*.{ts,js,tsx,jsx,json,yaml,yml,env,txt,md}' --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git --exclude-dir=coverage --exclude='package-lock.json' | grep -iE '(key|token|secret|password|credential|api[_-]?key|auth|bearer|private[_-]?key)' | grep -v 'example' | grep -v '.env.example' | grep -v 'process.env' && { echo "❌ Suspicious patterns found above!"; FAIL=1; } || echo "✅ No suspicious patterns detected."
+
+          # Check for hardcoded GEMINI_API_KEY or similar
+          grep -rnP 'GEMINI_API_KEY|OPENAI_API_KEY|ANTHROPIC_API_KEY' --include='*.{ts,js,tsx,json,yml,yaml,env}' --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git --exclude='*.example.*' | grep -v 'process.env' | grep -v '.env' | grep -v 'example' && { echo "❌ API key environment variable hardcoded!"; FAIL=1; } || echo "✅ No hardcoded API keys."
+
+          # Check for .env files that should be gitignored
+          if git ls-files --cached | grep -q '\.env$'; then
+            echo "❌ .env file is tracked in git! Remove it."
+            FAIL=1
+          else
+            echo "✅ .env is properly gitignored."
+          fi
+
+          # Check for secrets in git history (shallow check)
+          if git log --all --oneline --diff-filter=A --name-only -- '*.env' 2>/dev/null | head -1 | grep -q .; then
+            echo "⚠️  .env files exist in git history. Consider using git-filter-repo."
+          fi
+
+          exit $FAIL
+
+  dependency-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: npm audit
+        run: npm audit --audit-level=high || echo "⚠️ npm audit found issues to review"
+
+      - name: OSV DB vulnerability scan
+        uses: google/osv-scanner-action@v1
+        with:
+          args: '--lockfile=package-lock.json'

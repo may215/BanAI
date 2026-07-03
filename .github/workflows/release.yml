@@ -14,9 +14,74 @@ on:
 permissions:
   contents: write
   packages: read
+  security-events: write
+  actions: read
 
 jobs:
-  release:
+  # ════════════════════════════════════════════════════
+  # SECURITY SCAN — runs first, blocks release if leaks
+  # ════════════════════════════════════════════════════
+  secrets-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      passed: ${{ steps.check.outputs.passed }}
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: TruffleHog Secrets Scan
+        uses: trufflesecurity/trufflehog@v3
+        with:
+          extra_args: --only-verified --max_depth=50
+
+      - name: Gitleaks Secrets Scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pattern-based secrets check
+        id: check
+        run: |
+          FAIL=0
+
+          echo "🔍 Scanning for exposed secrets patterns..."
+
+          # API keys / tokens in staged or committed files
+          grep -rnP '(?<![A-Za-z])[A-Za-z0-9_-]{20,}(?![A-Za-z])' \
+            --include='*.{ts,js,tsx,json,yaml,yml,env,txt,md}' \
+            --exclude-dir=node_modules --exclude-dir=dist \
+            --exclude-dir=.git --exclude-dir=coverage \
+            --exclude='package-lock.json' \
+            | grep -iE '(key|token|secret|password|credential|api[_-]?key|auth|bearer|private[_-]?key)' \
+            | grep -v 'example' | grep -v '.env.example' | grep -v 'process.env' \
+            && { echo "❌ Suspicious patterns found!"; FAIL=1; } \
+            || echo "✅ No suspicious patterns."
+
+          # Hardcoded LLM API keys
+          grep -rnP '(GEMINI|OPENAI|ANTHROPIC|MISTRAL|CLAUDE|HUGGINGFACE|COHERE|REPLICATE|STABILITY|AZURE|GROQ)_API_KEY\s*=\s*["'"'"'][A-Za-z0-9]{8,}' \
+            --include='*.{ts,js,tsx,json,yaml,yml,env}' \
+            --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git \
+            | grep -v 'process.env' | grep -v 'example' \
+            && { echo "❌ Hardcoded API keys found!"; FAIL=1; } \
+            || echo "✅ No hardcoded API keys."
+
+          # .env tracked in git
+          if git ls-files --cached | grep -q '\.env$'; then
+            echo "❌ .env is tracked in git!"
+            FAIL=1
+          fi
+
+          echo "passed=$([ $FAIL -eq 0 ] && echo 'true' || echo 'false')" >> $GITHUB_OUTPUT
+          exit $FAIL
+
+  # ════════════════════════════════════════════════════
+  # BUILD + RELEASE — runs only if secrets scan passes
+  # ════════════════════════════════════════════════════
+  build:
+    needs: [secrets-scan]
     strategy:
       matrix:
         include:
@@ -91,7 +156,7 @@ jobs:
           retention-days: 1
 
   create-release:
-    needs: release
+    needs: build
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
 
