@@ -37,13 +37,37 @@
 
 ## 🎨 Screenshots
 
-| AI Image Studio | 100+ Style Templates | Layer Manager |
+| Empty Canvas & AI Panel | 100+ Style Templates | Layout Presets |
 |:---:|:---:|:---:|
-| ![AI Image Studio](assets/screenshots/01-canvas-empty.png) | ![Style Templates](assets/screenshots/03-templates.png) | ![Layers](assets/screenshots/04-layers.png) |
+| ![Empty Canvas](assets/screenshots/01-canvas-empty-desktop.png) | ![Style Templates](assets/screenshots/03-templates-desktop.png) | ![Layouts](assets/screenshots/04-layouts-desktop.png) |
 
-| Layout Presets | Canvas Inspector | AI Settings |
+| Layer Manager | Canvas with Elements | AI Settings |
 |:---:|:---:|:---:|
-| ![Layouts](assets/screenshots/04-layouts.png) | ![Inspector](assets/screenshots/05-inspector.png) | ![Settings](assets/screenshots/06-settings.png) |
+| ![Layers](assets/screenshots/05-layers-desktop.png) | ![Canvas with Elements](assets/screenshots/02-canvas-with-elements-desktop.png) | ![Settings](assets/screenshots/06-settings-desktop.png) |
+
+<br />
+
+## 🖼️ Example Style Outputs
+
+See what BanAI can do — these are real outputs generated with the same reference image through different style templates:
+
+| Ghibli Style | Pixar 3D Style | Double Exposure |
+|:---:|:---:|:---:|
+| ![Ghibli](https://bibigpt-apps.chatvid.ai/chatimg/gemini-retry-X0RI3ZzR8ycbFfn-1fHDY.png) | ![Pixar](https://bibigpt-apps.chatvid.ai/chatimg/gemini-fuxTM5hVn0yk_YDur6hZR.png) | ![Double Exposure](https://bibigpt-apps.chatvid.ai/chatimg/gemini-retry-uWAtByJ544cdR5nBjMM3H.png) |
+
+| Funko Pop Figure | Steampunk Mechanical | Chibi Sticker Pack |
+|:---:|:---:|:---:|
+| ![Funko Pop](https://bibigpt-apps.chatvid.ai/chatimg/gemini-retry-jCu4umK_f5nXmIbJCXh8U.png) | ![Steampunk](https://bibigpt-apps.chatvid.ai/chatimg/gemini-NwKHSkobGZuQuaTfzYnkk.png) | ![Chibi](https://bibigpt-apps.chatvid.ai/chatimg/gemini-bO9aE1WYvho9xC8XEFiTX.png) |
+
+| 3D Papercraft Pop-up | Lego Cityscape | Miniature Cyberpunk |
+|:---:|:---:|:---:|
+| ![Papercraft](https://bibigpt-apps.chatvid.ai/chatimg/gemini-retry-dHSoKQFhVLIqAdUKxXzwQ.png) | ![Lego](https://bibigpt-apps.chatvid.ai/chatimg/gemini-retry-Nc-vAhaIHqHisicziRUQ5.png) | ![Cyberpunk](https://bibigpt-apps.chatvid.ai/chatimg/gemini-retry-d4mtCy2DuZk2bkXiDMoOS.png) |
+
+| 8-Bit Pixel Icon | Retro Poster | Glowing Lines Anatomy |
+|:---:|:---:|:---:|
+| ![Pixel](https://bibigpt-apps.chatvid.ai/chatimg/gemini-H0E8EqQ10jrbe0d8q7137.png) | ![Retro](https://bibigpt-apps.chatvid.ai/chatimg/gemini-thZejMgX0PGR1nPyj1Z3t.png) | ![Anatomy](https://bibigpt-apps.chatvid.ai/chatimg/gemini-ukn_aztzA4yTNGNF1QCTl.png) |
+
+> 💡 These are example outputs from the awesome-nano-banana collection. When you run BanAI with your own images and the GEMINI_API_KEY, you'll get unique results based on your input.
 
 <br />
 
