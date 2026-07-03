@@ -4,6 +4,7 @@ import { useElementsContext } from '../../ElementsContext';
 import { useUIContext } from '../../UIContext';
 import { useAIContext } from '../../AIContext';
 import { useToast } from '../../ToastContext';
+import { generateWithPuter } from '../../services/puter';
 import casesData from '../../cases.json';
 
 export function AIPanel() {
@@ -40,39 +41,52 @@ export function AIPanel() {
     setIsGenerating(true);
     setLastError(null);
     try {
-      const response = await fetch('/api/generate-image', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
+      let imageUrl: string | null = null;
+
+      if (apiSettings.provider === 'puter') {
+        // Use Puter.js directly — no server round-trip, no API key needed
+        imageUrl = await generateWithPuter(
           prompt,
-          negativePrompt: negativePrompt || undefined,
-          aspectRatio,
+          apiSettings.puterModel || 'openai/gpt-image-2',
           referenceImage,
-          provider: apiSettings.provider,
-          apiKey: apiSettings.apiKey,
-          endpointUrl: apiSettings.endpointUrl
-        }),
-      });
-
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.error || `Request failed (${response.status})`);
-      }
-
-      const data = await response.json();
-      if (data.imageUrl) {
-        setGeneratedImage(data.imageUrl);
-        addGeneration({ prompt, imageUrl: data.imageUrl, provider: apiSettings.provider });
-        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-        setElements(prev => [{ 
-          id, type: 'image', src: data.imageUrl, x: 0, y: 0, width: 595, height: 842, 
-          locked: false, visible: true, name: 'Generated Image', zIndex: 0 
-        }, ...prev]);
-        setPrompt('');
-        addToast('success', 'Image generated successfully');
+        );
+        if (!imageUrl) throw new Error('No image returned from Puter');
       } else {
-        throw new Error('No image returned from server');
+        // Use server-side provider (Google / OpenAI / Local)
+        const response = await fetch('/api/generate-image', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            prompt,
+            negativePrompt: negativePrompt || undefined,
+            aspectRatio,
+            referenceImage,
+            provider: apiSettings.provider,
+            apiKey: apiSettings.apiKey,
+            endpointUrl: apiSettings.endpointUrl
+          }),
+        });
+
+        if (!response.ok) {
+          const errData = await response.json().catch(() => ({}));
+          throw new Error(errData.error || `Request failed (${response.status})`);
+        }
+
+        const data = await response.json();
+        imageUrl = data.imageUrl;
+        if (!imageUrl) throw new Error('No image returned from server');
       }
+
+      // Handle successful result
+      setGeneratedImage(imageUrl);
+      addGeneration({ prompt, imageUrl, provider: apiSettings.provider });
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      setElements(prev => [{ 
+        id, type: 'image', src: imageUrl!, x: 0, y: 0, width: 595, height: 842, 
+        locked: false, visible: true, name: 'Generated Image', zIndex: 0 
+      }, ...prev]);
+      setPrompt('');
+      addToast('success', 'Image generated successfully');
     } catch (err: any) {
       console.error(err);
       setLastError(err.message || 'Failed to generate image');

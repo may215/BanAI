@@ -10,6 +10,7 @@ import { useCanvasPan } from '../hooks/useCanvasPan';
 import { useCanvasZoom } from '../hooks/useCanvasZoom';
 import { useElementDrag } from '../hooks/useElementDrag';
 import { useSmartGuides } from '../hooks/useSmartGuides';
+import { generateWithPuter } from '../services/puter';
 import { compressImage } from '../utils/compressImage';
 
 /** Multi-select helper */
@@ -171,21 +172,33 @@ export function CanvasArea() {
   const handleMagicApply = useCallback(async () => {
     if (!canvasPrompt.trim()) return;
     try {
-      const response = await fetch('/api/generate-image', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: canvasPrompt, referenceImage: generatedImage, provider: apiSettings.provider, apiKey: apiSettings.apiKey, endpointUrl: apiSettings.endpointUrl }),
-      });
-      if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || `Request failed (${response.status})`);
-      const data = await response.json();
-      if (data.imageUrl) {
-        const compressed = await compressImage(data.imageUrl);
-        setGeneratedImage(compressed);
-        addGeneration({ prompt: canvasPrompt, imageUrl: compressed, provider: apiSettings.provider });
-        setCanvasPrompt('');
-        setLastError(null);
-        addToast('success', 'Magic Prompt applied');
-      } else throw new Error('No image returned');
+      let imageUrl: string | null = null;
+
+      if (apiSettings.provider === 'puter') {
+        imageUrl = await generateWithPuter(
+          canvasPrompt,
+          apiSettings.puterModel || 'openai/gpt-image-2',
+          generatedImage,
+        );
+        if (!imageUrl) throw new Error('No image returned');
+      } else {
+        const response = await fetch('/api/generate-image', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: canvasPrompt, referenceImage: generatedImage, provider: apiSettings.provider, apiKey: apiSettings.apiKey, endpointUrl: apiSettings.endpointUrl }),
+        });
+        if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || `Request failed (${response.status})`);
+        const data = await response.json();
+        imageUrl = data.imageUrl;
+        if (!imageUrl) throw new Error('No image returned');
+      }
+
+      const compressed = await compressImage(imageUrl);
+      setGeneratedImage(compressed);
+      addGeneration({ prompt: canvasPrompt, imageUrl: compressed, provider: apiSettings.provider });
+      setCanvasPrompt('');
+      setLastError(null);
+      addToast('success', 'Magic Prompt applied');
     } catch (error: any) {
       setLastError(error.message);
       addToast('error', error.message || 'Failed to apply magic prompt');

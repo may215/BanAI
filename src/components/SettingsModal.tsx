@@ -2,6 +2,9 @@ import { X, Check } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 import { useUIContext } from '../UIContext';
 import { useAIContext, Provider } from '../AIContext';
+import { PUTER_MODELS } from '../services/puter';
+
+const PROVIDERS: Provider[] = ['puter', 'google', 'openai', 'local'];
 
 export function SettingsModal() {
   const { isSettingsOpen, setIsSettingsOpen } = useUIContext();
@@ -49,8 +52,8 @@ export function SettingsModal() {
         <div className="space-y-4">
           <div>
             <label className="font-label-md text-on-surface-variant mb-2 block">Provider</label>
-            <div className="grid grid-cols-3 gap-2">
-              {(['google', 'openai', 'local'] as Provider[]).map((prov) => (
+            <div className="grid grid-cols-4 gap-2">
+              {(['puter', 'google', 'openai', 'local'] as Provider[]).map((prov) => (
                 <button
                   key={prov}
                   className={`py-2 px-3 rounded-lg border text-sm font-medium capitalize transition-colors ${
@@ -65,7 +68,24 @@ export function SettingsModal() {
               ))}
             </div>
           </div>
-          
+
+          {/* Puter model selector */}
+          {localSettings.provider === 'puter' && (
+            <div>
+              <label className="font-label-md text-on-surface-variant mb-2 block">Model</label>
+              <select
+                className="w-full bg-surface border border-outline-variant rounded-lg p-3 text-body-md focus:ring-1 focus:ring-primary-fixed focus:border-primary-fixed outline-none transition-all"
+                value={localSettings.puterModel || 'openai/gpt-image-2'}
+                onChange={(e) => setLocalSettings({ ...localSettings, puterModel: e.target.value })}
+              >
+                {PUTER_MODELS.map(m => (
+                  <option key={m.id} value={m.id}>{m.name} — {m.desc}</option>
+                ))}
+              </select>
+              <p className="text-xs text-on-surface-variant mt-2">Powered by Puter.js — no API key needed. Users authenticate with their own Puter account.</p>
+            </div>
+          )}
+
           <div>
             <label className="font-label-md text-on-surface-variant mb-2 block">API Key</label>
             <input

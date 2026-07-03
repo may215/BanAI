@@ -91,7 +91,7 @@ describe('AIContext', () => {
     const { result } = renderHook(() => useAIContext(), { wrapper: AIProvider });
     expect(result.current.generatedImage).toBeNull();
     expect(result.current.isGenerating).toBe(false);
-    expect(result.current.apiSettings.provider).toBe('google');
+    expect(result.current.apiSettings.provider).toBe('puter');
     expect(result.current.generationHistory).toEqual([]);
     expect(result.current.aspectRatio).toBe('1:1');
     expect(result.current.negativePrompt).toBe('');

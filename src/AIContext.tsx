@@ -1,11 +1,12 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 
-export type Provider = 'google' | 'openai' | 'local';
+export type Provider = 'google' | 'openai' | 'local' | 'puter';
 
 export interface ApiSettings {
   provider: Provider;
   apiKey: string;
   endpointUrl: string;
+  puterModel?: string;
 }
 
 export interface GenerationRecord {
@@ -52,7 +53,7 @@ function loadApiSettings(): ApiSettings {
     const saved = localStorage.getItem(API_STORAGE_KEY);
     if (saved) return JSON.parse(saved);
   } catch (e) {}
-  return { provider: 'google', apiKey: '', endpointUrl: 'http://localhost:8080/v1/images/generations' };
+  return { provider: 'puter', apiKey: '', endpointUrl: 'http://localhost:8080/v1/images/generations' };
 }
 
 function loadHistory(): GenerationRecord[] {
