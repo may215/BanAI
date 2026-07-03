@@ -1,7 +1,7 @@
 {
   "name": "banai",
   "private": true,
-  "version": "1.0.0",
+  "version": "0.1.5",
   "type": "module",
   "description": "AI-Driven Creative Design Studio — transform images with 100+ style templates using Gemini AI",
   "author": "BanAI Studio",
