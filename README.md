@@ -367,3 +367,20 @@ MIT © BanAI Studio
   <br />
   <sub>Powered by <a href="https://ai.google.dev/">Google Gemini AI</a></sub>
 </p>
+
+---
+
+<table align="center" border="0" cellpadding="6" cellspacing="0">
+  <tr>
+    <td align="center">
+      <a href="https://meshiv.app/" title="משיב — מענה ומעקב לפניות לקוחות בוואטסאפ">
+        <img src="https://raw.githubusercontent.com/may215/agent-deck/feat/agent-deck-lean-e2e/docs/banners/meshiv.svg" alt="משיב — מענה ומעקב לפניות לקוחות בוואטסאפ · meshiv.app" width="420" height="110" />
+      </a>
+    </td>
+    <td align="center">
+      <a href="https://optiflow.co.il/" title="OptiFlow — אוטומציות AI לעסקים בישראל">
+        <img src="https://raw.githubusercontent.com/may215/agent-deck/feat/agent-deck-lean-e2e/docs/banners/optiflow.svg" alt="OptiFlow — אוטומציות AI לעסקים בישראל · optiflow.co.il" width="420" height="110" />
+      </a>
+    </td>
+  </tr>
+</table>
